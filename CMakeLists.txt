@@ -46,7 +46,7 @@ elseif(WIN32)
 endif()
 
 # Check for required packages
-find_package(PkgConfig)
+find_package(PkgConfig QUIET)
 
 # Curses support
 if(ENABLE_CURSES)
@@ -55,7 +55,12 @@ if(ENABLE_CURSES)
         add_compile_definitions(USING_CURSES)
         include_directories(${CURSES_INCLUDE_DIRS})
         list(APPEND TEKNAP_LIBRARIES ${CURSES_LIBRARIES})
+        message(STATUS "Curses support: enabled (${CURSES_LIBRARIES})")
+    else()
+        message(STATUS "Curses support: disabled (not found)")
     endif()
+else()
+    message(STATUS "Curses support: disabled (user option)")
 endif()
 
 # Threads support
@@ -63,16 +68,24 @@ if(ENABLE_THREADS)
     find_package(Threads REQUIRED)
     list(APPEND TEKNAP_LIBRARIES Threads::Threads)
     add_compile_definitions(WANT_THREAD)
+    message(STATUS "Threading support: enabled")
+else()
+    message(STATUS "Threading support: disabled (user option)")
 endif()
 
 # GTK support
-if(ENABLE_GTK AND PKG_CONFIG_FOUND)
+if(ENABLE_GTK AND PkgConfig_FOUND)
     pkg_check_modules(GTK gtk+-3.0)
     if(GTK_FOUND)
         add_compile_definitions(GTK)
         include_directories(${GTK_INCLUDE_DIRS})
         list(APPEND TEKNAP_LIBRARIES ${GTK_LIBRARIES})
+        message(STATUS "GTK support: enabled")
+    else()
+        message(STATUS "GTK support: disabled (not found)")
     endif()
+else()
+    message(STATUS "GTK support: disabled (user option or pkg-config not found)")
 endif()
 
 # Source files
@@ -86,14 +99,6 @@ file(GLOB TEKNAP_SOURCES
 # Include directories
 include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}/include
-    ${CMAKE_CURRENT_BINARY_DIR}
-)
-
-# Version header generation
-configure_file(
-    "${CMAKE_CURRENT_SOURCE_DIR}/include/config.h.in"
-    "${CMAKE_CURRENT_BINARY_DIR}/config.h"
-    @ONLY
 )
 
 # Main executable
