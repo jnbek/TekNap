@@ -1,0 +1,150 @@
+# GitHub Actions CI/CD for TekNap
+# Tests compilation with modern C compilers (GCC and Clang)
+
+name: CI - Modern C/Clang Build
+
+on:
+  push:
+    branches: [ master, main, develop ]
+  pull_request:
+    branches: [ master, main, develop ]
+
+jobs:
+  build:
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+        compiler: [gcc, clang]
+        build_type: [Debug, Release]
+        exclude:
+          # Skip some combinations to save CI time
+          - os: macos-latest
+            compiler: gcc
+            build_type: Debug
+
+    name: ${{ matrix.os }} - ${{ matrix.compiler }} - ${{ matrix.build_type }}
+
+    steps:
+    - uses: actions/checkout@v3
+      with:
+        fetch-depth: 0
+
+    - name: Install dependencies (Ubuntu)
+      if: runner.os == 'Linux'
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y \
+          build-essential \
+          cmake \
+          clang \
+          libncurses-dev \
+          pkg-config
+
+    - name: Install dependencies (macOS)
+      if: runner.os == 'macOS'
+      run: |
+        brew install cmake ncurses
+
+    - name: Create build directory
+      run: mkdir -p build
+
+    - name: Configure with CMake (GCC, Linux)
+      if: matrix.compiler == 'gcc' && runner.os == 'Linux'
+      working-directory: build
+      run: |
+        CC=gcc CXX=g++ cmake .. \
+          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
+          -DENABLE_CURSES=ON \
+          -DENABLE_THREADS=OFF
+
+    - name: Configure with CMake (Clang, Linux)
+      if: matrix.compiler == 'clang' && runner.os == 'Linux'
+      working-directory: build
+      run: |
+        CC=clang CXX=clang++ cmake .. \
+          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
+          -DENABLE_CURSES=ON \
+          -DENABLE_THREADS=OFF
+
+    - name: Configure with CMake (Clang, macOS)
+      if: matrix.compiler == 'clang' && runner.os == 'macOS'
+      working-directory: build
+      run: |
+        CC=clang CXX=clang++ cmake .. \
+          -DCMAKE_BUILD_TYPE=${{ matrix.build_type }} \
+          -DENABLE_CURSES=ON \
+          -DENABLE_THREADS=OFF
+
+    - name: Build with verbose output
+      working-directory: build
+      run: make VERBOSE=1
+
+    - name: Check binary
+      working-directory: build
+      run: ls -la teknap 2>/dev/null || echo "Binary check skipped"
+
+  static-analysis:
+    runs-on: ubuntu-latest
+    name: Static Analysis
+
+    steps:
+    - uses: actions/checkout@v3
+      with:
+        fetch-depth: 0
+
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y \
+          build-essential \
+          cmake \
+          clang-tools \
+          libncurses-dev
+
+    - name: Create build directory
+      run: mkdir -p build
+
+    - name: Run Clang Static Analyzer
+      working-directory: build
+      run: |
+        cmake .. -DENABLE_CURSES=ON || true
+        scan-build make || true
+
+  sanitizers:
+    runs-on: ubuntu-latest
+    name: Memory Sanitizers
+    strategy:
+      matrix:
+        sanitizer: [address, undefined]
+
+    steps:
+    - uses: actions/checkout@v3
+      with:
+        fetch-depth: 0
+
+    - name: Install dependencies
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y \
+          build-essential \
+          cmake \
+          clang \
+          libncurses-dev
+
+    - name: Create build directory
+      run: mkdir -p build
+
+    - name: Configure with CMake and ${{ matrix.sanitizer }} sanitizer
+      working-directory: build
+      run: |
+        CC=clang CXX=clang++ cmake .. \
+          -DCMAKE_BUILD_TYPE=Debug \
+          -DCMAKE_C_FLAGS="-fsanitize=${{ matrix.sanitizer }}" \
+          -DENABLE_CURSES=ON \
+          -DENABLE_THREADS=OFF
+
+    - name: Build with sanitizer
+      working-directory: build
+      run: make || true

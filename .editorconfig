@@ -1,0 +1,39 @@
+# EditorConfig for TekNap
+# See https://editorconfig.org
+
+root = true
+
+# All files
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# C source files
+[*.{c,h}]
+indent_style = space
+indent_size = 4
+max_line_length = 100
+
+# CMake files
+[CMakeLists.txt]
+indent_style = space
+indent_size = 2
+
+# Markdown files
+[*.md]
+indent_style = space
+indent_size = 2
+trim_trailing_whitespace = false
+max_line_length = off
+
+# Shell scripts
+[*.{sh,bash}]
+indent_style = space
+indent_size = 2
+
+# Configuration files
+[*.{in,ac,am}]
+indent_style = space
+indent_size = 2

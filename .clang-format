@@ -1,0 +1,76 @@
+---
+# Clang-Format configuration for TekNap
+# Modern C style guide for consistent formatting
+
+Language: C
+Standard: c11
+
+# Use LLVM style as base
+BasedOnStyle: LLVM
+
+# Indentation
+IndentWidth: 4
+UseTab: Never
+TabWidth: 4
+IndentCaseLabels: true
+IndentGotoLabels: true
+
+# Line width
+ColumnLimit: 100
+BreakBeforeBraces: Linux
+
+# Function formatting
+AllowShortFunctionsOnASingleLine: InlineOnly
+AllowShortBlocksOnASingleLine: Never
+AllowShortCaseLabelsOnASingleLine: false
+
+# Pointer alignment
+PointerAlignment: Right
+DereferenceBindsToType: true
+
+# Spacing
+SpaceAfterCStyleCast: true
+SpaceBeforeAssignmentOperators: true
+SpaceBeforeParens: ControlStatements
+SpaceInEmptyParentheses: false
+
+# Include formatting
+IncludeBlocks: Regroup
+IncludeCategories:
+  - Regex: '^<(stdio|stdlib|string|stdint|stdbool|stddef|stdarg|assert|time|errno)\.h>$'
+    Priority: 1
+    SortPriority: 1
+  - Regex: '^<(sys|netinet|arpa)/'
+    Priority: 2
+    SortPriority: 2
+  - Regex: '^<'
+    Priority: 3
+    SortPriority: 3
+  - Regex: '"c_compat\.h"'
+    Priority: 4
+    SortPriority: 4
+  - Regex: '".+"'
+    Priority: 5
+    SortPriority: 5
+
+# Alignment
+AlignAfterOpenBracket: Align
+AlignConsecutiveAssignments: false
+AlignConsecutiveDeclarations: false
+AlignEscapedNewlinesLeft: true
+AlignOperands: true
+AlignTrailingComments: true
+
+# Comments
+ReflowComments: true
+SpaceBeforeLineComment: 2
+
+# Other
+BinPackArguments: false
+BinPackParameters: false
+BreakBeforeBinaryOperators: NonAssignment
+BreakStringLiterals: true
+ContinuationIndentWidth: 4
+MaxEmptyLinesToKeep: 2
+SortIncludes: true
+SortUsingDeclarations: true
