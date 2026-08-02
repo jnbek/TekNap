@@ -131,47 +131,39 @@ int tputs(const unsigned char *, int, int (*)(int));
 
 
 /*
- * First try to figure out if we can use GNU CC special features...
+ * Modern C compiler feature detection
+ * Support C11/C17 features and GCC/Clang attributes
  */
-#ifndef __GNUC__
-# define __inline		/* delete gcc keyword */
+#if defined(__GNUC__) || defined(__clang__)
+# define __A(x) __attribute__ ((format (printf, x, x + 1)))
+# define __N    __attribute__ ((noreturn))
+#else
 # define __A(x)
 # define __N
-# define __inline__
-#else
-# if (__GNUC__ >= 2) && (__GNUC_MINOR__ >= 7)
-#  define __A(x) __attribute__ ((format (printf, x, x + 1)))
-#  define __N    __attribute__ ((noreturn))
-# else
-#  define __A(x)
-#  define __N
-#  define __inline
-# endif
+#endif
+
+/* C11+ features are already available */
+#if __STDC_VERSION__ < 201112L
+# error "This code requires C11 or later"
 #endif
 
 /*
  * Figure out how to make alloca work
- * I took this from the autoconf documentation
+ * C11+ prefers VLAs, but alloca is still widely supported
  */
-#if defined(__GNUC__) && !defined(HAVE_ALLOCA_H)
+#if defined(__GNUC__) || defined(__clang__)
 # define alloca __builtin_alloca
 #else
-# if HAVE_ALLOCA_H
+# if defined(HAVE_ALLOCA_H)
 #  include <alloca.h>
 # else
-#  ifdef _AIX
- #pragma alloca
-#  else
-#   ifndef alloca
-char *alloca();
-#   endif
-#  endif
+#  error "alloca not available on this platform"
 # endif
 #endif
 
 
 # include <errno.h>
-extern	int	errno;
+/* errno is properly declared in errno.h in modern C */
 
 /*
  * Some systems (AIX) have sys/select.h, but dont include it from sys/types.h
@@ -234,12 +226,10 @@ sigfunc *my_signal (int, sigfunc *, int);
 #endif
 
 /*
- * Dont trust anyone else's NULLs.
+ * Use standard NULL from stddef.h
+ * C11/C17 provides proper NULL definition
  */
-#ifdef NULL
-#undef NULL
-#endif
-#define NULL (void *) 0
+#include <stddef.h>
 
 
 
