@@ -15,7 +15,7 @@
 #undef CRAY_STACKSEG_END
 
 /* Define if the `getpgrp' function takes no argument.  */
-#undef GETPGRP_VOID
+#define GETPGRP_VOID 1
 
 /* Define to `int' if <sys/types.h> doesn't define.  */
 #undef gid_t
@@ -77,10 +77,13 @@
 #undef WORDS_BIGENDIAN
 
 /* Define short ircii version here */
-#undef _VERSION_
+#define _VERSION_ "1.3g_3"
 
 /* Define long ircii version here */
-#undef VERSION
+#define VERSION "TekNap 1.3g_3"
+
+/* Define default library path for TekNap */
+#define NAPLIB "~/.teknap"
 
 /* Define this if your compiler has "const" */
 #undef HAVE_CONST
@@ -169,10 +172,10 @@
 #undef HAVE_TERMINFO
 
 /* Define this if you have strerror(3) */
-#undef HAVE_STRERROR
+#define HAVE_STRERROR 1
 
 /* Define this if you have memmove(3) */
-#undef HAVE_MEMMOVE
+#define HAVE_MEMMOVE 1
 
 /* Define this if you have gettimeofday(2) */
 #undef HAVE_GETTIMEOFDAY
@@ -184,7 +187,7 @@
 #undef HAVE_GETRUSAGE
 
 /* Define this if you have scandir(5) */
-#undef HAVE_SCANDIR
+#define HAVE_SCANDIR 1
 
 /* Define this if you have sysconf(1) */
 #undef HAVE_SYSCONF
@@ -224,9 +227,6 @@
 
 /* Define this if you have SUN_LEN in <sys/un.h> */
 #undef HAVE_SUN_LEN
-
-/* Define this if your getpgrp() is broken */
-#undef GETPGRP_VOID
 
 /* Define this if you are using BSD wait union things */
 #undef BSDWAIT
@@ -314,7 +314,7 @@
 #undef HAVE_ARPA_INET_H
 
 /* Define if you have the <dirent.h> header file.  */
-#undef HAVE_DIRENT_H
+#define HAVE_DIRENT_H 1
 
 /* Define if you have the <endian.h> header file.  */
 #undef HAVE_ENDIAN_H
@@ -332,7 +332,7 @@
 #undef HAVE_NDIR_H
 
 /* Define if you have the <netdb.h> header file.  */
-#undef HAVE_NETDB_H
+#define HAVE_NETDB_H 1
 
 /* Define if you have the <netinet/in_systm.h> header file.  */
 #undef HAVE_NETINET_IN_SYSTM_H

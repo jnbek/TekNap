@@ -27,7 +27,7 @@
 #define REALLOC(p,s) debug_realloc(p,s,__FILE__,__LINE__)
 #define CALLOC(n,s) debug_calloc(n,s,__FILE__,__LINE__)
 #define STRDUP(s) debug_strdup(s,__FILE__,__LINE__)
-#define CLEANUP debug_cleanup
+#define DEBUG_CLEANUP debug_cleanup
 #define VALID(p) debug_valid(p,1)
 #define VALID_LEN debug_valid
 #define OPENFILE(fd, f) open_file(fd, f, __FILE__,__LINE__)

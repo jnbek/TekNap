@@ -16,13 +16,14 @@
 /* Function decls */
 static	void	TruncateAndQuote(char **, const char *, int, const char *, char);
 static	void	do_alias_string (char *, char *);
+char *matheval (char *s, const char *args, int *args_flag);
 
 char *alias_string = NULL;
 
 /************************** EXPRESSION MODE PARSER ***********************/
 /* canon_number: canonicalizes number to something relevant */
 /* If FLOATING_POINT_MATH isnt set, it truncates it to an integer */
-static char *canon_number (char *input)
+char *canon_number (char *input)
 {
 	int end = strlen(input);
 

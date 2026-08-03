@@ -2101,8 +2101,8 @@ void 	destroy_call_stack 	(void)
 	new_free((char **)&call_stack);
 }
 
-#include "expr2.c"
 #include "expr.c"
+#include "expr2.c"
 
 /****************************** ALIASCTL ************************************/
 

@@ -42,6 +42,8 @@
  * This software is provided "AS IS".
  */
 #include <math.h>
+#include <stddef.h>
+#include "ircaux.h"
 
 #define STACKSZ 	80
 #define TOKENCOUNT	80
@@ -232,7 +234,7 @@ typedef struct
 /* Forward function references */
 __inline static	TOKEN	tokenize_raw (expr_info *c, char *t);
 	static	char *	after_expando_special (expr_info *c);
-	static	char *	canon_number (char *input);
+	extern	char *	canon_number (char *input);
 		char *	alias_special_char (char **buffer, char *ptr, 
 					const char *args, char *quote_em, 
 					int *args_flag);

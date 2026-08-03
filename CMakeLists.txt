@@ -48,6 +48,21 @@ endif()
 # Check for required packages
 find_package(PkgConfig QUIET)
 
+# Check for system functions used in compat.c
+# NOTE: We don't check for memmove, scandir, etc. because they exist on most
+# systems but may have incompatible signatures. Let the legacy code in compat.c
+# handle its own compatibility implementations.
+include(CheckFunctionExists)
+check_function_exists(setsid HAVE_SETSID)
+check_function_exists(tparm HAVE_TPARM)
+
+if(HAVE_SETSID)
+    add_compile_definitions(HAVE_SETSID)
+endif()
+if(HAVE_TPARM)
+    add_compile_definitions(HAVE_TPARM)
+endif()
+
 # Curses support
 if(ENABLE_CURSES)
     find_package(Curses)
@@ -94,7 +109,14 @@ file(GLOB TEKNAP_SOURCES
 )
 
 # Exclude certain files if needed (they might be duplicates or platform-specific)
-# list(REMOVE_ITEM TEKNAP_SOURCES "source/alloca.c")
+# expr.c is #included by alias.c, not compiled separately
+# expr2.c is #included by alias.c via expr.c, not compiled separately
+# scottpm.c requires dw.h (Dynamic Windows) which is not available
+list(REMOVE_ITEM TEKNAP_SOURCES 
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/expr.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/expr2.c"
+    "${CMAKE_CURRENT_SOURCE_DIR}/source/scottpm.c"
+)
 
 # Include directories
 include_directories(
@@ -113,6 +135,13 @@ configure_file(
 add_executable(teknap ${TEKNAP_SOURCES})
 
 # Link libraries
+# Always link math library for pow() and other math functions
+list(APPEND TEKNAP_LIBRARIES m)
+# Link crypt library for password hashing (optional, might be in libc)
+find_library(CRYPT_LIBRARY crypt)
+if(CRYPT_LIBRARY)
+    list(APPEND TEKNAP_LIBRARIES ${CRYPT_LIBRARY})
+endif()
 target_link_libraries(teknap PRIVATE ${TEKNAP_LIBRARIES})
 
 # Installation

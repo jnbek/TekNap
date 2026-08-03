@@ -33,6 +33,7 @@
 #include <errno.h>
 #include <sys/types.h>
 #include <sys/param.h>
+#include <dirent.h>
 
 /*
  * Everybody needs these INET headers...

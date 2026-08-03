@@ -2030,7 +2030,13 @@ int	setsid	(void)
 #ifdef __EMX__
 	return 0;
 #else
-	return setpgrp(getpid(), getpid());
+	/* Modern POSIX systems: setpgrp takes no arguments */
+	#if defined(_POSIX_C_SOURCE) || defined(_XOPEN_SOURCE)
+		return setpgrp();
+	#else
+		/* Old BSD systems: setpgrp takes pid and pgid */
+		return setpgrp(getpid(), getpid());
+	#endif
 #endif
 }
 #endif
