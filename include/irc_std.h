@@ -12,6 +12,7 @@
 
 #ifndef __irc_std_h
 #define __irc_std_h
+#include "c_compat.h"
 #include "defs.h"
 
 /*
@@ -151,13 +152,15 @@ int tputs(const unsigned char *, int, int (*)(int));
  * Figure out how to make alloca work
  * C11+ prefers VLAs, but alloca is still widely supported
  */
-#if defined(__GNUC__) || defined(__clang__)
-# define alloca __builtin_alloca
-#else
-# if defined(HAVE_ALLOCA_H)
-#  include <alloca.h>
+#if !defined(alloca)
+# if defined(__GNUC__) || defined(__clang__)
+#  define alloca __builtin_alloca
 # else
-#  error "alloca not available on this platform"
+#  if defined(HAVE_ALLOCA_H)
+#   include <alloca.h>
+#  else
+#   error "alloca not available on this platform"
+#  endif
 # endif
 #endif
 
@@ -263,7 +266,7 @@ typedef		unsigned long		u_32int_t;
 #endif /* UNSIGNED_LONG32 */
 
 #define BUILT_IN_COMMAND(x) \
-	void x (char *command, char *args, char *subargs, char *helparg, unsigned int numeric)
+	void x (char *command UNUSED, char *args, char *subargs UNUSED, char *helparg UNUSED, unsigned int numeric UNUSED)
 
 #define BUILT_IN_FUNCTION(x) \
 	char * x (char *fn, char *input)
@@ -289,10 +292,6 @@ int ioctl (int, int, ...);
 #ifdef __EMX__
 #define strcasecmp stricmp
 #define strncasecmp strnicmp
-#endif
-
-#ifndef HAVE_MEMMOVE
-void *memmove(char *, const char *, register size_t);
 #endif
 
 #if defined(_SYS_SIGLIST_DECLARED) && !defined(SYS_SIGLIST_DECLARED)
