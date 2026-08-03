@@ -99,6 +99,14 @@ file(GLOB TEKNAP_SOURCES
 # Include directories
 include_directories(
     ${CMAKE_CURRENT_SOURCE_DIR}/include
+    ${CMAKE_CURRENT_BINARY_DIR}
+)
+
+# Generate defs.h from defs.h.in template
+configure_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/defs.h.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/defs.h"
+    @ONLY
 )
 
 # Main executable
