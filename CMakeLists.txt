@@ -108,6 +108,15 @@ file(GLOB TEKNAP_SOURCES
     "source/*.c"
 )
 
+# CD-ROM support
+if(ENABLE_CDROM)
+    add_compile_definitions(WANT_CD)
+    message(STATUS "CD-ROM support: enabled")
+else()
+    list(REMOVE_ITEM TEKNAP_SOURCES "${CMAKE_CURRENT_SOURCE_DIR}/source/cdrom.c")
+    message(STATUS "CD-ROM support: disabled (user option)")
+endif()
+
 # Exclude certain files if needed (they might be duplicates or platform-specific)
 # expr.c is #included by alias.c, not compiled separately
 # expr2.c is #included by alias.c via expr.c, not compiled separately
